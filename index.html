@@ -155,7 +155,7 @@
   </div>
 
   <p id="role-status">Δεν έχεις επιλέξει ρόλο.</p>
-
+  <p id="mission-status"></p>
   <button id="start-mission" disabled>
     ΕΝΑΡΞΗ ΑΠΟΣΤΟΛΗΣ
   </button>
@@ -208,6 +208,7 @@ console.log("Firebase connected!");
     const stopButton = document.getElementById("stop-ar-engine-button");
     const gameScreen = document.getElementById("game-screen");
     const roleStatus = document.getElementById("role-status");
+    const missionStatus = document.getElementById("mission-status");
     const startMissionButton = document.getElementById("start-mission");
     const introAudio = document.getElementById("intro-audio");
 
@@ -228,17 +229,22 @@ const rolesRef = ref(db, "roles");
 
 startMissionButton.disabled = true;
 
+
+let missionStarted = false;
+
 onValue(rolesRef, (snapshot) => {
   const roles = snapshot.val() || {};
   const myUID = auth.currentUser.uid;
+
+  const takenRoles = [];
 
   roleButtons.forEach(button => {
     const owner = roles[button.id];
 
     if (owner === myUID) {
       selectedRole = button.id;
-      roleStatus.textContent =
-        "Επέλεξες τον ρόλο: " + roleNames[selectedRole];
+    } else if (owner != null) {
+      takenRoles.push(roleNames[button.id]);
     }
 
     button.disabled =
@@ -246,11 +252,21 @@ onValue(rolesRef, (snapshot) => {
       (selectedRole !== null && button.id !== selectedRole);
   });
 
+  if (selectedRole !== null) {
+    roleStatus.textContent =
+      "Επέλεξες τον ρόλο: " + roleNames[selectedRole];
+  } else if (takenRoles.length > 0) {
+    roleStatus.textContent =
+      "Έχουν ήδη επιλεγεί: " + takenRoles.join(", ");
+  } else {
+    roleStatus.textContent = "Δεν έχεις επιλέξει ρόλο.";
+  }
+
   const allRolesSelected =
     ["red", "yellow", "green"].every(role => roles[role]);
 
   startMissionButton.disabled =
-    !allRolesSelected || selectedRole === null;
+    !allRolesSelected || selectedRole === null || missionStarted;
 });
 
 roleButtons.forEach(button => {
@@ -276,13 +292,10 @@ roleButtons.forEach(button => {
       }
     } catch (error) {
       console.error(error);
-      roleStatus.textContent = "Πρόβλημα σύνδεσης!";
+      roleStatus.textContent = "Ο ρόλος δεν είναι διαθέσιμος!";
     }
   });
 });
-    // ==========================================
-// SHARED MISSION TIMER
-// ==========================================
 
 const gameRef = ref(db, "game");
 
@@ -290,37 +303,39 @@ onValue(gameRef, (snapshot) => {
   const game = snapshot.val();
 
   if (game && game.started) {
+    missionStarted = true;
     startMissionButton.disabled = true;
-    roleStatus.textContent = "Η αποστολή ξεκίνησε!";
+    missionStatus.textContent =
+      "Η αποστολή έχει ήδη ξεκινήσει!";
   }
 });
 
 startMissionButton.addEventListener("click", async () => {
-  if (!selectedRole) return;
+  if (!selectedRole || missionStarted) return;
 
   try {
-    const result = await runTransaction(gameRef, (currentData) => {
+    const result = await runTransaction(gameRef, currentData => {
       if (currentData === null) {
         return {
           started: true,
           endAt: Date.now() + 30 * 60 * 1000
         };
       }
-
       return;
     });
 
     if (result.committed) {
-      roleStatus.textContent = "Η αποστολή ξεκίνησε!";
+      missionStatus.textContent = "Η αποστολή ξεκίνησε!";
     } else {
-      roleStatus.textContent = "Η αποστολή έχει ήδη ξεκινήσει!";
+      missionStatus.textContent =
+        "Η αποστολή έχει ήδη ξεκινήσει!";
     }
-
   } catch (error) {
     console.error(error);
-    roleStatus.textContent = "Πρόβλημα κατά την έναρξη!";
+    missionStatus.textContent = "Πρόβλημα κατά την έναρξη!";
   }
 });
+
     // Store sounds so they can all be paused
     // when the user stops the AR experience.
     const sounds = [];
