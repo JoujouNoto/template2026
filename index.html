@@ -177,8 +177,11 @@
     } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 
     import {
-      getDatabase
-    } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
+  getDatabase,
+  ref,
+  runTransaction,
+  onValue
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
 
     const firebaseConfig = {
   apiKey: "AIzaSyAdZo-JhAg8soR8GrTCkKogcG-X8Gcg28s",
@@ -213,6 +216,65 @@ console.log("Firebase connected!");
     let isStarted = false;
     let isBusy = false;
 
+    const roleButtons = document.querySelectorAll(".role");
+
+const roleNames = {
+  red: "Κόκκινος",
+  yellow: "Κίτρινος",
+  green: "Πράσινος"
+};
+
+const rolesRef = ref(db, "roles");
+
+startMissionButton.disabled = true;
+
+onValue(rolesRef, (snapshot) => {
+  const roles = snapshot.val() || {};
+  const myUID = auth.currentUser.uid;
+
+  roleButtons.forEach(button => {
+    const owner = roles[button.id];
+
+    if (owner === myUID) {
+      selectedRole = button.id;
+      roleStatus.textContent =
+        "Επέλεξες τον ρόλο: " + roleNames[selectedRole];
+      startMissionButton.disabled = true;
+    }
+
+    button.disabled =
+      (owner != null && owner !== myUID) ||
+      (selectedRole !== null && button.id !== selectedRole);
+  });
+});
+
+roleButtons.forEach(button => {
+  button.addEventListener("click", async () => {
+    if (selectedRole !== null) return;
+
+    const role = button.id;
+    const myUID = auth.currentUser.uid;
+
+    try {
+      const result = await runTransaction(
+        ref(db, "roles/" + role),
+        currentData => {
+          if (currentData === null || currentData === myUID) {
+            return myUID;
+          }
+          return;
+        }
+      );
+
+      if (!result.committed) {
+        roleStatus.textContent = "Ο ρόλος έχει ήδη επιλεγεί!";
+      }
+    } catch (error) {
+      console.error(error);
+      roleStatus.textContent = "Πρόβλημα σύνδεσης!";
+    }
+  });
+});
     // Store sounds so they can all be paused
     // when the user stops the AR experience.
     const sounds = [];
