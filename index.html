@@ -169,6 +169,34 @@
   <script type="module">
 
     import { loadGLTF, loadAudio } from "./libs/loader.js";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+
+    import {
+      getAuth,
+      signInAnonymously
+    } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+
+    import {
+      getDatabase
+    } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
+
+    const firebaseConfig = {
+  apiKey: "AIzaSyAdZo-JhAg8soR8GrTCkKogcG-X8Gcg28s",
+  authDomain: "ar-mystery-game-d3947.firebaseapp.com",
+  databaseURL: "https://ar-mystery-game-d3947-default-rtdb.firebaseio.com",
+  projectId: "ar-mystery-game-d3947",
+  storageBucket: "ar-mystery-game-d3947.firebasestorage.app",
+  messagingSenderId: "571656905748",
+  appId: "1:571656905748:web:24b7a912ccfdc6dc583301"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getDatabase(app);
+
+await signInAnonymously(auth);
+
+console.log("Firebase connected!");
 
     const THREE = window.MINDAR.IMAGE.THREE;
 
