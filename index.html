@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>AR Explorer</title>
+  <title>Η Τελευταία Αποστολή...</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
   <!-- MindAR Library -->
@@ -51,6 +51,67 @@
       opacity: 0.5;
       cursor: default;
     }
+    /* Main game screen */
+
+#game-screen {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  overflow-y: auto;
+  background: rgba(15, 15, 18, 0.97);
+  color: white;
+  padding: 30px 20px;
+  text-align: center;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+#game-screen .description {
+  max-width: 550px;
+  line-height: 1.7;
+  color: #ddd;
+}
+
+.roles {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin: 20px 0;
+}
+
+.role {
+  padding: 15px 20px;
+  border: 3px solid transparent;
+  border-radius: 10px;
+  color: white;
+  cursor: pointer;
+}
+
+#red { background: #bd2929; }
+#yellow { background: #b99513; color: black; }
+#green { background: #267c42; }
+
+.role.selected {
+  border-color: white;
+  transform: scale(1.05);
+}
+
+#start-mission {
+  padding: 15px 25px;
+  background: white;
+  color: black;
+  border: none;
+  border-radius: 10px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+#start-mission:disabled {
+  opacity: 0.4;
+}
   </style>
 </head>
 
@@ -65,6 +126,46 @@
   <!-- AR camera and content -->
   <div id="ar-ui" class="mindar-container"></div>
 
+  <!-- Initial game screen -->
+
+<div id="game-screen">
+
+  <h1>Η ΤΕΛΕΥΤΑΙΑ ΑΠΟΣΤΟΛΗ</h1>
+
+  <div class="description">
+    <p>
+      Μια συμφοιτήτριά σας έχει χάσει την εργασία της
+      και δεν θυμάται πού την άφησε.
+    </p>
+
+    <p>
+      Η αποστολή σας είναι να εξερευνήσετε τον χώρο,
+      να λύσετε τους γρίφους και να συνεργαστείτε
+      για να βρείτε την εργασία και να την παραδώσετε
+      στην καθηγήτρια πριν τελειώσει ο χρόνος.
+    </p>
+  </div>
+
+  <h3>Επίλεξε τον ρόλο σου</h3>
+
+  <div class="roles">
+    <button class="role" id="red">ΚΟΚΚΙΝΟΣ</button>
+    <button class="role" id="yellow">ΚΙΤΡΙΝΟΣ</button>
+    <button class="role" id="green">ΠΡΑΣΙΝΟΣ</button>
+  </div>
+
+  <p id="role-status">Δεν έχεις επιλέξει ρόλο.</p>
+
+  <button id="start-mission" disabled>
+    ΕΝΑΡΞΗ ΑΠΟΣΤΟΛΗΣ
+  </button>
+
+  <audio id="intro-audio"
+    src="./assets/sounds/sound1.mp3">
+  </audio>
+
+</div>
+  
   <script type="module">
 
     import { loadGLTF, loadAudio } from "./libs/loader.js";
@@ -74,7 +175,12 @@
     const arUI = document.getElementById("ar-ui");
     const startButton = document.getElementById("start-ar-engine-button");
     const stopButton = document.getElementById("stop-ar-engine-button");
+    const gameScreen = document.getElementById("game-screen");
+    const roleStatus = document.getElementById("role-status");
+    const startMissionButton = document.getElementById("start-mission");
+    const introAudio = document.getElementById("intro-audio");
 
+    let selectedRole = null;
     let mindarThree = null;
     let isStarted = false;
     let isBusy = false;
@@ -130,7 +236,7 @@
       audio.setBuffer(audioBuffer);
       audio.setRefDistance(100);
       audio.setLoop(true);
-      audio.setVolume(0.8); // Volume: 0 to 1
+      audio.setVolume(1); // Volume: 0 to 1
 
       // Attach sound to the target
       anchor.group.add(audio);
