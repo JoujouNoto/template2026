@@ -250,6 +250,9 @@
         if (isStarted && !audio.isPlaying) {
           audio.play();
         }
+        if (anchorIndex === 0) {
+          gameScreen.style.display = "flex";
+        }
       };
 
       // Pause sound when the target is lost
