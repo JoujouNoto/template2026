@@ -239,13 +239,18 @@ onValue(rolesRef, (snapshot) => {
       selectedRole = button.id;
       roleStatus.textContent =
         "Επέλεξες τον ρόλο: " + roleNames[selectedRole];
-      startMissionButton.disabled = true;
     }
 
     button.disabled =
       (owner != null && owner !== myUID) ||
       (selectedRole !== null && button.id !== selectedRole);
   });
+
+  const allRolesSelected =
+    ["red", "yellow", "green"].every(role => roles[role]);
+
+  startMissionButton.disabled =
+    !allRolesSelected || selectedRole === null;
 });
 
 roleButtons.forEach(button => {
@@ -274,6 +279,47 @@ roleButtons.forEach(button => {
       roleStatus.textContent = "Πρόβλημα σύνδεσης!";
     }
   });
+});
+    // ==========================================
+// SHARED MISSION TIMER
+// ==========================================
+
+const gameRef = ref(db, "game");
+
+onValue(gameRef, (snapshot) => {
+  const game = snapshot.val();
+
+  if (game && game.started) {
+    startMissionButton.disabled = true;
+    roleStatus.textContent = "Η αποστολή ξεκίνησε!";
+  }
+});
+
+startMissionButton.addEventListener("click", async () => {
+  if (!selectedRole) return;
+
+  try {
+    const result = await runTransaction(gameRef, (currentData) => {
+      if (currentData === null) {
+        return {
+          started: true,
+          endAt: Date.now() + 30 * 60 * 1000
+        };
+      }
+
+      return;
+    });
+
+    if (result.committed) {
+      roleStatus.textContent = "Η αποστολή ξεκίνησε!";
+    } else {
+      roleStatus.textContent = "Η αποστολή έχει ήδη ξεκινήσει!";
+    }
+
+  } catch (error) {
+    console.error(error);
+    roleStatus.textContent = "Πρόβλημα κατά την έναρξη!";
+  }
 });
     // Store sounds so they can all be paused
     // when the user stops the AR experience.
