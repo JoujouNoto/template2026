@@ -127,6 +127,17 @@
   font-size: 28px;
   font-weight: bold;
 }
+    #finish-mission {
+  margin-top: 15px;
+  padding: 15px 25px;
+  background: #bd2929;
+  color: white;
+  border: none;
+  border-radius: 10px;
+  font-weight: bold;
+  font-size: 16px;
+  cursor: pointer;
+}
   </style>
 </head>
 
@@ -173,6 +184,9 @@
   <p id="mission-status"></p>
   <button id="start-mission" disabled>
     ΕΝΑΡΞΗ ΑΠΟΣΤΟΛΗΣ
+  </button>
+  <button id="finish-mission" style="display: none;">
+  ΤΕΛΟΣ ΑΠΟΣΤΟΛΗΣ
   </button>
 
   <audio id="intro-audio"
