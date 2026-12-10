@@ -492,7 +492,6 @@ finishMissionButton.addEventListener("click", async () => {
       };
     });
     resetMissionButton.addEventListener("click", async () => {
-      alert("Το κουμπί ΝΕΑ ΠΑΡΤΙΔΑ λειτουργεί!");
   if (!selectedRole || resetInProgress) return;
 
   resetInProgress = true;
@@ -513,17 +512,6 @@ finishMissionButton.addEventListener("click", async () => {
     missionStatus.textContent = "Δεν καταχωρίστηκε η ψήφος.";
     resetMissionButton.disabled = false;
     resetInProgress = false;
-  }
-});
-
-    if (!result.committed) {
-      finishMissionButton.disabled = false;
-    }
-
-  } catch (error) {
-    console.error(error);
-    finishMissionButton.disabled = false;
-    missionStatus.textContent = "Πρόβλημα σύνδεσης!";
   }
 });
 let resetExecutionStarted = false;
