@@ -329,6 +329,9 @@ let missionStarted = false;
 onValue(rolesRef, (snapshot) => {
   const roles = snapshot.val() || {};
   const myUID = auth.currentUser.uid;
+  if (!Object.values(roles).includes(myUID)) {
+  selectedRole = null;
+}
 
   const takenRoles = [];
 
