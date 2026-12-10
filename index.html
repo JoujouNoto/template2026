@@ -138,6 +138,17 @@
   font-size: 16px;
   cursor: pointer;
 }
+  #reset-mission {
+  margin-top: 15px;
+  padding: 15px 25px;
+  background: #267c42;
+  color: white;
+  border: none;
+  border-radius: 10px;
+  font-weight: bold;
+  font-size: 16px;
+  cursor: pointer;
+}
   </style>
 </head>
 
@@ -187,6 +198,9 @@
   </button>
   <button id="finish-mission" style="display: none;">
   ΤΕΛΟΣ ΑΠΟΣΤΟΛΗΣ
+  </button>
+  <button id="reset-mission" style="display: none;">
+  ΝΕΑ ΠΑΡΤΙΔΑ
   </button>
 
   <audio id="intro-audio"
@@ -268,10 +282,19 @@ function startCountdown(endAt) {
       String(seconds).padStart(2, "0");
 
     if (remaining <= 0) {
-      clearInterval(timerInterval);
-      timerInterval = null;
-      missionStatus.textContent = "ΧΑΣΑΤΕ! Ο ΧΡΟΝΟΣ ΤΕΛΕΙΩΣΕ!";
+  clearInterval(timerInterval);
+  timerInterval = null;
+
+  runTransaction(gameRef, currentData => {
+    if (currentData && currentData.started && !currentData.result) {
+      return {
+        ...currentData,
+        result: "lost"
+      };
     }
+    return;
+  });
+}
   }
 
   updateTimer();
@@ -279,6 +302,8 @@ function startCountdown(endAt) {
 }
     const startMissionButton = document.getElementById("start-mission");
     const finishMissionButton = document.getElementById("finish-mission");
+    const resetMissionButton = document.getElementById("reset-mission");
+    let resetInProgress = false;
     const introAudio = document.getElementById("intro-audio");
 
     let selectedRole = null;
@@ -367,6 +392,7 @@ roleButtons.forEach(button => {
 });
 
 const gameRef = ref(db, "game");
+const resetVotesRef = ref(db, "game/resetVotes");
 
 onValue(gameRef, (snapshot) => {
   const game = snapshot.val();
@@ -384,9 +410,17 @@ const finishedCount =
 if (game.result === "won") {
   finishMissionButton.style.display = "none";
   missionStatus.textContent = "ΚΕΡΔΙΣΑΤΕ! Η ΑΠΟΣΤΟΛΗ ΟΛΟΚΛΗΡΩΘΗΚΕ!";
+} else if (game.result === "lost") {
+  finishMissionButton.style.display = "none";
+  missionStatus.textContent = "ΧΑΣΑΤΕ! Ο ΧΡΟΝΟΣ ΤΕΛΕΙΩΣΕ!";
 } else {
   missionStatus.textContent =
     "Ολοκλήρωσαν " + finishedCount + " από τους 3 παίκτες.";
+}
+  if (game.result === "won" || game.result === "lost") {
+  resetMissionButton.style.display = "block";
+} else {
+  resetMissionButton.style.display = "none";
 }
 
 finishMissionButton.disabled =
@@ -452,6 +486,29 @@ finishMissionButton.addEventListener("click", async () => {
         ...(allFinished ? { result: "won" } : {})
       };
     });
+    resetMissionButton.addEventListener("click", async () => {
+  if (!selectedRole || resetInProgress) return;
+
+  resetInProgress = true;
+  resetMissionButton.disabled = true;
+
+  try {
+    await runTransaction(resetVotesRef, currentVotes => {
+      return {
+        ...(currentVotes || {}),
+        [selectedRole]: true
+      };
+    });
+
+    missionStatus.textContent =
+      "Η ψήφος σου καταχωρίστηκε! Περιμένουμε τους υπόλοιπους παίκτες.";
+  } catch (error) {
+    console.error(error);
+    missionStatus.textContent = "Δεν καταχωρίστηκε η ψήφος.";
+    resetMissionButton.disabled = false;
+    resetInProgress = false;
+  }
+});
 
     if (!result.committed) {
       finishMissionButton.disabled = false;
@@ -515,7 +572,7 @@ finishMissionButton.addEventListener("click", async () => {
       audio.setBuffer(audioBuffer);
       audio.setRefDistance(100);
       audio.setLoop(true);
-      audio.setVolume(1); // Volume: 0 to 1
+      audio.setVolume(2); // Volume: 0 to 1
 
       // Attach sound to the target
       anchor.group.add(audio);
