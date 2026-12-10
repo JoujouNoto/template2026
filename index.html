@@ -422,6 +422,8 @@ if (game.result === "won") {
 }
   if (game.result === "won" || game.result === "lost") {
   resetMissionButton.style.display = "block";
+    resetMissionButton.disabled = false;
+resetMissionButton.textContent = "ΝΕΑ ΠΑΡΤΙΔΑ";
 } else {
   resetMissionButton.style.display = "none";
 }
