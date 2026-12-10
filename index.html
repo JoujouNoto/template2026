@@ -479,7 +479,6 @@ finishMissionButton.addEventListener("click", async () => {
       }
 
       const finished = currentData.finished || {};
-
       finished[selectedRole] = true;
 
       const allFinished =
@@ -491,7 +490,19 @@ finishMissionButton.addEventListener("click", async () => {
         ...(allFinished ? { result: "won" } : {})
       };
     });
-    resetMissionButton.addEventListener("click", async () => {
+
+    if (!result.committed) {
+      finishMissionButton.disabled = false;
+    }
+
+  } catch (error) {
+    console.error(error);
+    finishMissionButton.disabled = false;
+  }
+});
+
+
+resetMissionButton.addEventListener("click", async () => {
   if (!selectedRole || resetInProgress) return;
 
   resetInProgress = true;
@@ -507,6 +518,7 @@ finishMissionButton.addEventListener("click", async () => {
 
     missionStatus.textContent =
       "Η ψήφος σου καταχωρίστηκε! Περιμένουμε τους υπόλοιπους παίκτες.";
+
   } catch (error) {
     console.error(error);
     missionStatus.textContent = "Δεν καταχωρίστηκε η ψήφος.";
@@ -514,6 +526,8 @@ finishMissionButton.addEventListener("click", async () => {
     resetInProgress = false;
   }
 });
+
+
 let resetExecutionStarted = false;
 
 onValue(resetVotesRef, async (snapshot) => {
@@ -527,7 +541,6 @@ onValue(resetVotesRef, async (snapshot) => {
   resetExecutionStarted = true;
 
   try {
-    // Διαγραφή των τριών παλιών ρόλων
     await Promise.all(
       ["red", "yellow", "green"].map(role =>
         runTransaction(ref(db, "roles/" + role), currentData => {
@@ -536,12 +549,10 @@ onValue(resetVotesRef, async (snapshot) => {
       )
     );
 
-    // Διαγραφή της παλιάς παρτίδας και των ψήφων
     await runTransaction(gameRef, currentData => {
       return currentData === null ? undefined : null;
     });
 
-    // Επαναφόρτωση για καθαρή αρχή
     location.reload();
 
   } catch (error) {
