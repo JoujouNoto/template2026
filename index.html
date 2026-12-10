@@ -278,6 +278,7 @@ function startCountdown(endAt) {
   timerInterval = setInterval(updateTimer, 250);
 }
     const startMissionButton = document.getElementById("start-mission");
+    const finishMissionButton = document.getElementById("finish-mission");
     const introAudio = document.getElementById("intro-audio");
 
     let selectedRole = null;
@@ -373,6 +374,23 @@ onValue(gameRef, (snapshot) => {
 if (game && game.started) {
   missionStarted = true;
   startMissionButton.disabled = true;
+  finishMissionButton.style.display = "block";
+
+const finished = game.finished || {};
+
+const finishedCount =
+  ["red", "yellow", "green"].filter(role => finished[role]).length;
+
+if (game.result === "won") {
+  finishMissionButton.style.display = "none";
+  missionStatus.textContent = "ΚΕΡΔΙΣΑΤΕ! Η ΑΠΟΣΤΟΛΗ ΟΛΟΚΛΗΡΩΘΗΚΕ!";
+} else {
+  missionStatus.textContent =
+    "Ολοκλήρωσαν " + finishedCount + " από τους 3 παίκτες.";
+}
+
+finishMissionButton.disabled =
+  !selectedRole || !!finished[selectedRole] || !!game.result;
 
   if (game.endAt) {
     startCountdown(game.endAt);
@@ -403,6 +421,46 @@ startMissionButton.addEventListener("click", async () => {
   } catch (error) {
     console.error(error);
     missionStatus.textContent = "Πρόβλημα κατά την έναρξη!";
+  }
+});
+  
+finishMissionButton.addEventListener("click", async () => {
+  if (!selectedRole || !missionStarted) return;
+
+  finishMissionButton.disabled = true;
+
+  try {
+    const result = await runTransaction(gameRef, currentData => {
+      if (!currentData || !currentData.started || currentData.result) {
+        return;
+      }
+
+      if (Date.now() + serverTimeOffset >= currentData.endAt) {
+        return;
+      }
+
+      const finished = currentData.finished || {};
+
+      finished[selectedRole] = true;
+
+      const allFinished =
+        ["red", "yellow", "green"].every(role => finished[role]);
+
+      return {
+        ...currentData,
+        finished: finished,
+        ...(allFinished ? { result: "won" } : {})
+      };
+    });
+
+    if (!result.committed) {
+      finishMissionButton.disabled = false;
+    }
+
+  } catch (error) {
+    console.error(error);
+    finishMissionButton.disabled = false;
+    missionStatus.textContent = "Πρόβλημα σύνδεσης!";
   }
 });
 
