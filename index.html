@@ -520,7 +520,42 @@ finishMissionButton.addEventListener("click", async () => {
     missionStatus.textContent = "Πρόβλημα σύνδεσης!";
   }
 });
+let resetExecutionStarted = false;
 
+onValue(resetVotesRef, async (snapshot) => {
+  const votes = snapshot.val() || {};
+
+  const allVoted =
+    ["red", "yellow", "green"].every(role => votes[role] === true);
+
+  if (!allVoted || resetExecutionStarted) return;
+
+  resetExecutionStarted = true;
+
+  try {
+    // Διαγραφή των τριών παλιών ρόλων
+    await Promise.all(
+      ["red", "yellow", "green"].map(role =>
+        runTransaction(ref(db, "roles/" + role), currentData => {
+          return currentData === null ? undefined : null;
+        })
+      )
+    );
+
+    // Διαγραφή της παλιάς παρτίδας και των ψήφων
+    await runTransaction(gameRef, currentData => {
+      return currentData === null ? undefined : null;
+    });
+
+    // Επαναφόρτωση για καθαρή αρχή
+    location.reload();
+
+  } catch (error) {
+    console.error("Reset error:", error);
+    resetExecutionStarted = false;
+    missionStatus.textContent = "Σφάλμα κατά την επαναφορά. Δοκιμάστε ξανά.";
+  }
+});
     // Store sounds so they can all be paused
     // when the user stops the AR experience.
     const sounds = [];
