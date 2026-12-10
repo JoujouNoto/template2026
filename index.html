@@ -112,6 +112,21 @@
 #start-mission:disabled {
   opacity: 0.4;
 }
+
+#timer-display {
+  display: none;
+  position: fixed;
+  top: 75px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  background: #222;
+  color: white;
+  padding: 12px 25px;
+  border-radius: 12px;
+  font-size: 28px;
+  font-weight: bold;
+}
   </style>
 </head>
 
@@ -127,7 +142,7 @@
   <div id="ar-ui" class="mindar-container"></div>
 
   <!-- Initial game screen -->
-
+<div id="timer-display">30:00</div>
 <div id="game-screen">
 
   <h1>Η ΤΕΛΕΥΤΑΙΑ ΑΠΟΣΤΟΛΗ</h1>
@@ -209,6 +224,45 @@ console.log("Firebase connected!");
     const gameScreen = document.getElementById("game-screen");
     const roleStatus = document.getElementById("role-status");
     const missionStatus = document.getElementById("mission-status");
+    const timerDisplay = document.getElementById("timer-display");
+
+let timerInterval = null;
+let serverTimeOffset = 0;
+
+onValue(ref(db, ".info/serverTimeOffset"), (snapshot) => {
+  serverTimeOffset = snapshot.val() || 0;
+});
+
+function startCountdown(endAt) {
+  if (timerInterval) {
+    clearInterval(timerInterval);
+  }
+
+  timerDisplay.style.display = "block";
+
+  function updateTimer() {
+    const remaining = Math.max(
+      0,
+      endAt - (Date.now() + serverTimeOffset)
+    );
+
+    const minutes = Math.floor(remaining / 60000);
+    const seconds = Math.floor((remaining % 60000) / 1000);
+
+    timerDisplay.textContent =
+      String(minutes).padStart(2, "0") + ":" +
+      String(seconds).padStart(2, "0");
+
+    if (remaining <= 0) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      missionStatus.textContent = "ΧΑΣΑΤΕ! Ο ΧΡΟΝΟΣ ΤΕΛΕΙΩΣΕ!";
+    }
+  }
+
+  updateTimer();
+  timerInterval = setInterval(updateTimer, 250);
+}
     const startMissionButton = document.getElementById("start-mission");
     const introAudio = document.getElementById("intro-audio");
 
@@ -302,12 +356,14 @@ const gameRef = ref(db, "game");
 onValue(gameRef, (snapshot) => {
   const game = snapshot.val();
 
-  if (game && game.started) {
-    missionStarted = true;
-    startMissionButton.disabled = true;
-    missionStatus.textContent =
-      "Η αποστολή έχει ήδη ξεκινήσει!";
+if (game && game.started) {
+  missionStarted = true;
+  startMissionButton.disabled = true;
+
+  if (game.endAt) {
+    startCountdown(game.endAt);
   }
+}
 });
 
 startMissionButton.addEventListener("click", async () => {
@@ -318,7 +374,7 @@ startMissionButton.addEventListener("click", async () => {
       if (currentData === null) {
         return {
           started: true,
-          endAt: Date.now() + 30 * 60 * 1000
+          endAt: Date.now() + serverTimeOffset + 30 * 60 * 1000
         };
       }
       return;
