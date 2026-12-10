@@ -786,7 +786,10 @@ onValue(resetVotesRef, async (snapshot) => {
     // 5. BUTTON EVENTS
     // ==========================================
 
-    startButton.addEventListener("click", startAR);
+   startButton.addEventListener("click", () => {
+  alert("ΤΟ ΚΟΥΜΠΙ ΛΕΙΤΟΥΡΓΕΙ!");
+  startAR();
+});
     stopButton.addEventListener("click", stopAR);
 
   </script>
