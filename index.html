@@ -645,7 +645,7 @@ onValue(resetVotesRef, async (snapshot) => {
         if (isStarted && !audio.isPlaying) {
           audio.play();
         }
-        if (anchorIndex === 3) {
+        if (anchorIndex === 1) {
           gameScreen.style.display = "flex";
         }
       };
@@ -683,7 +683,7 @@ const setupAR = async () => {
   // MARKER 1: SOUND ONLY
   await createExperience(
     null,
-    3,
+    1,
     listener,
     "./assets/sounds/sound1.mp3",
     null
@@ -692,7 +692,7 @@ const setupAR = async () => {
   // MARKER 2: BOOK + SOUND
   await createExperience(
     "./assets/models/old_leather_book.glb",
-    0,
+    2,
     listener,
     "./assets/sounds/sound2.mp3",
     new THREE.Vector3(1, 1, 1)
@@ -701,7 +701,7 @@ const setupAR = async () => {
   // MARKER 3: CAMERA + SOUND
   await createExperience(
     "./assets/models/zenit-e__soviet_camera.glb",
-    1,
+    3,
     listener,
     "./assets/sounds/sound3.mp3",
     new THREE.Vector3(1, 1, 1)
@@ -710,7 +710,7 @@ const setupAR = async () => {
   // MARKER 4: SOUND ONLY
   await createExperience(
     null,
-    2,
+    0,
     listener,
     "./assets/sounds/sound3.mp3",
     null
