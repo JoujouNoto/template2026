@@ -680,14 +680,14 @@ const setupAR = async () => {
   const listener = new THREE.AudioListener();
   camera.add(listener);
 
-  // MARKER 1: SOUND ONLY
-  await createExperience(
-    null,
-    1,
-    listener,
-    "./assets/sounds/sound1.mp3",
-    null
-  );
+  // MARKER 1: PILL BOTTLE + SOUND
+await createExperience(
+  "./assets/models/pill_bottle_rushed.glb",
+  0,
+  listener,
+  "./assets/sounds/sound1.mp3",
+  new THREE.Vector3(1, 1, 1)
+);
 
   // MARKER 2: BOOK + SOUND
   await createExperience(
