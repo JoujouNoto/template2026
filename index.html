@@ -612,7 +612,7 @@ onValue(resetVotesRef, async (snapshot) => {
       audio.setBuffer(audioBuffer);
       audio.setRefDistance(100);
       audio.setLoop(true);
-      audio.setVolume(1); // Volume: 0 to 1
+      audio.setVolume(4); // Volume: 0 to 1
 
       // Attach sound to the target
       anchor.group.add(audio);
@@ -664,7 +664,7 @@ const setupAR = async () => {
   // MARKER 1: SOUND ONLY
   await createExperience(
     null,
-    0,
+    3,
     listener,
     "./assets/sounds/sound1.mp3",
     null
@@ -673,7 +673,7 @@ const setupAR = async () => {
   // MARKER 2: BOOK + SOUND
   await createExperience(
     "./assets/models/old_leather_book.glb",
-    1,
+    0,
     listener,
     "./assets/sounds/sound2.mp3",
     new THREE.Vector3(1, 1, 1)
@@ -682,7 +682,7 @@ const setupAR = async () => {
   // MARKER 3: CAMERA + SOUND
   await createExperience(
     "./assets/models/zenit-e__soviet_camera.glb",
-    2,
+    1,
     listener,
     "./assets/sounds/sound3.mp3",
     new THREE.Vector3(1, 1, 1)
@@ -691,7 +691,7 @@ const setupAR = async () => {
   // MARKER 4: SOUND ONLY
   await createExperience(
     null,
-    3,
+    2,
     listener,
     "./assets/sounds/sound3.mp3",
     null
