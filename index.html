@@ -641,71 +641,63 @@ onValue(resetVotesRef, async (snapshot) => {
 
 
     // ==========================================
-    // 2. SET UP AR AND THE THREE TARGETS
+    // 2. SET UP AR AND THE FOUR TARGETS
     // ==========================================
 
-    const setupAR = async () => {
+const setupAR = async () => {
 
-      mindarThree = new window.MINDAR.IMAGE.MindARThree({
-        container: arUI,
-        imageTargetSrc: "./assets/targets/target.mind"
-      });
+  mindarThree = new window.MINDAR.IMAGE.MindARThree({
+    container: arUI,
+    imageTargetSrc: "./assets/targets/target.mind"
+  });
 
-      const { scene, camera } = mindarThree;
+  const { scene, camera } = mindarThree;
 
-      // Scene lighting for 3D models
-      const light = new THREE.HemisphereLight(
-        0xffffff, 0xbbbbff, 1
-      );
-      scene.add(light);
+  const light = new THREE.HemisphereLight(
+    0xffffff, 0xbbbbff, 1
+  );
+  scene.add(light);
 
-      // Audio listener attached to the camera
-      const listener = new THREE.AudioListener();
-      camera.add(listener);
+  const listener = new THREE.AudioListener();
+  camera.add(listener);
 
+  // MARKER 1: SOUND ONLY
+  await createExperience(
+    null,
+    0,
+    listener,
+    "./assets/sounds/sound1.mp3",
+    null
+  );
 
-      // ----------------------------------------
-      // TARGET 0: 3D MODEL + SOUND
-      // ----------------------------------------
+  // MARKER 2: BOOK + SOUND
+  await createExperience(
+    "./assets/models/old_leather_book.glb",
+    1,
+    listener,
+    "./assets/sounds/sound2.mp3",
+    new THREE.Vector3(1, 1, 1)
+  );
 
-      await createExperience(
-        null,
-        0,
-        listener,
-        "./assets/sounds/sound1.mp3",
-        null
-      );
+  // MARKER 3: CAMERA + SOUND
+  await createExperience(
+    "./assets/models/zenit-e__soviet_camera.glb",
+    2,
+    listener,
+    "./assets/sounds/sound3.mp3",
+    new THREE.Vector3(1, 1, 1)
+  );
 
+  // MARKER 4: SOUND ONLY
+  await createExperience(
+    null,
+    3,
+    listener,
+    "./assets/sounds/sound4.mp3",
+    null
+  );
 
-      // ----------------------------------------
-      // TARGET 1: SOUND ONLY
-      // ----------------------------------------
-
-      // null means no 3D model and no scale.
-      // Only the MP3 sound is activated.
-
-      await createExperience(
-        null,
-        1,
-        listener,
-        "./assets/sounds/sound2.mp3",
-        null
-      );
-
-
-      // ----------------------------------------
-      // TARGET 2: 3D MODEL + SOUND
-      // ----------------------------------------
-
-      await createExperience(
-        "./assets/models/nemesis/scene.gltf",
-        2,
-        listener,
-        "./assets/sounds/sound3.mp3",
-        new THREE.Vector3(1.3, 1.3, 1.3)
-      );
-
-    };
+};
 
 
     // ==========================================
