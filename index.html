@@ -667,7 +667,7 @@ const setupAR = async () => {
 
   mindarThree = new window.MINDAR.IMAGE.MindARThree({
     container: arUI,
-    imageTargetSrc: "./assets/targets/target.mind"
+    imageTargetSrc: "./assets/targets/target1.mind"
   });
 
   const { scene, camera } = mindarThree;
@@ -809,7 +809,6 @@ const setupAR = async () => {
     // ==========================================
 
   startButton.addEventListener("click", () => {
-  alert("ΤΟ ΚΟΥΜΠΙ ΛΕΙΤΟΥΡΓΕΙ!");
   startAR();
 });
     stopButton.addEventListener("click", stopAR);
