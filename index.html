@@ -450,9 +450,14 @@ resetMissionButton.textContent = "ΝΕΑ ΠΑΡΤΙΔΑ";
 finishMissionButton.disabled =
   !selectedRole || !!finished[selectedRole] || !!game.result;
 
-  if (game.endAt) {
-    startCountdown(game.endAt);
+ if (game.endAt && !game.result) {
+  startCountdown(game.endAt);
+} else {
+  if (timerInterval) {
+    clearInterval(timerInterval);
+    timerInterval = null;
   }
+}
 }
 });
 
@@ -686,7 +691,7 @@ await createExperience(
   0,
   listener,
   "./assets/sounds/sound2.mp3",
-  new THREE.Vector3(1, 1, 1)
+  new THREE.Vector3(3, 3, 3)
 );
 
   // MARKER 2: BOOK + SOUND
@@ -704,7 +709,7 @@ await createExperience(
     3,
     listener,
     "./assets/sounds/sound3.mp3",
-    new THREE.Vector3(1, 1, 1)
+    new THREE.Vector3(0.5, 0.5, 0.5)
   );
 
   // MARKER 4: SOUND ONLY
