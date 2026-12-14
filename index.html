@@ -622,6 +622,11 @@ onValue(resetVotesRef, async (snapshot) => {
         // Set model size and position
         model.scene.scale.copy(scaleVector);
         model.scene.position.set(0, 0, 0);
+        const box = new THREE.Box3().setFromObject(model.scene);
+const center = box.getCenter(new THREE.Vector3());
+
+model.scene.position.sub(center);
+console.log("MODEL SIZE:", box.getSize(new THREE.Vector3()));
 
         // Attach the model to the target
         anchor.group.add(model.scene);
